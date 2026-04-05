@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>For Phalin | Eternal Love Experience</title>
+  <!-- Google Fonts: Elegant Cursive + Modern Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none; /* subtle premium feel, text can be selected but feels like app */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a1a;
+      overflow: hidden; /* NO SCROLLING — everything in one fixed viewport */
+      height: 100vh;
+      width: 100vw;
+      color: #f0eef7;
+    }
+
+    /* animated gradient background with moving light */
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: radial-gradient(circle at 30% 40%, #1a103c, #0a0a1a);
+      animation: dreamyShift 14s ease infinite alternate;
+    }
+
+    @keyframes dreamyShift {
+      0% { background: radial-gradient(circle at 20% 30%, #2a1a4a, #0a0a1a); }
+      100% { background: radial-gradient(circle at 80% 70%, #4a2a5a, #12102a); }
+    }
+
+    /* floating particles canvas */
+    #particlesCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* LOGIN PAGE — GLASS CARD CENTERED */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 5, 15, 0.75);
+      backdrop-filter: blur(14px);
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1.2s cubic-bezier(0.2, 0.9, 0.4, 1.1), visibility 0.3s;
+      visibility: visible;
+      opacity: 1;
+    }
+    .login-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .login-card {
+      background: rgba(20, 15, 45, 0.55);
+      backdrop-filter: blur(20px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      border: 1px solid rgba(255, 180, 210, 0.5);
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 120, 180, 0.2);
+      animation: floatGlow 2s infinite alternate;
+    }
+    @keyframes floatGlow {
+      0% { box-shadow: 0 30px 50px rgba(0,0,0,0.3), 0 0 15px rgba(255,120,180,0.3); transform: translateY(0px);}
+      100% { box-shadow: 0 40px 60px rgba(0,0,0,0.5), 0 0 30px rgba(255,140,200,0.6); transform: translateY(-6px);}
+    }
+    .login-card h2 {
+      font-family: 'Playfair Display', cursive;
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #FFB7D2, #C38EFF);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .login-card p {
+      margin-bottom: 1.8rem;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+    .login-card input {
+      width: 100%;
+      padding: 1rem;
+      margin: 0.8rem 0;
+      background: rgba(255,255,245,0.1);
+      border: 1px solid rgba(255,200,220,0.5);
+      border-radius: 3rem;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    .login-card input:focus {
+      border-color: #ff8cae;
+      box-shadow: 0 0 12px #ff8cae;
+    }
+    .login-card button {
+      background: linear-gradient(125deg, #ff8cae, #b77eff);
+      border: none;
+      width: 100%;
+      padding: 0.9rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: white;
+      margin-top: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .login-card button:active { transform: scale(0.97);}
+    .error-msg {
+      color: #ffa5b9;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+
+    /* MAIN APP (HIDDEN UNTIL LOGIN SUCCESS) */
+    .main-app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 1s ease;
+      scroll-behavior: smooth;
+    }
+    .main-app.visible {
+      opacity: 1;
+    }
+    /* custom scrollbar */
+    .main-app::-webkit-scrollbar { width: 5px; }
+    .main-app::-webkit-scrollbar-track { background: #1e1a2f; }
+    .main-app::-webkit-scrollbar-thumb { background: #ff99bb; border-radius: 10px; }
+
+    /* GLASS SECTIONS — each occupies full viewport height? but we keep sections scroll inside */
+    .section-block {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 2rem;
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,210,0.1);
+    }
+    .glass-card {
+      background: rgba(20, 15, 45, 0.45);
+      backdrop-filter: blur(18px);
+      border-radius: 2.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      padding: 2rem;
+      max-width: 800px;
+      width: 90%;
+      margin: 2rem auto;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', cursive;
+      font-size: clamp(3rem, 10vw, 5rem);
+      background: linear-gradient(135deg, #FFC0D0, #D9B8FF, #9BB8FF);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+    }
+    .btn-primary {
+      background: linear-gradient(125deg, #ff8cae, #b77eff);
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: 0.2s;
+      color: white;
+      font-size: 1rem;
+    }
+    .reasons-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+    .reason-card {
+      flex: 1 1 180px;
+      background: rgba(30, 20, 55, 0.6);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem;
+      border-radius: 1.8rem;
+      text-align: center;
+    }
+    .reason-card i { font-size: 2rem; color: #ffb7d2; margin-bottom: 0.7rem; }
+    .love-btn-area {
+      text-align: center;
+      margin: 1rem 0;
+    }
+    #loveButton {
+      background: #ff4d7a;
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      border: none;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 0 15px #ff6b9d;
+      cursor: pointer;
+    }
+    .secret-reveal {
+      cursor: pointer;
+      text-align: center;
+      margin: 1rem;
+      padding: 0.8rem;
+      border-radius: 3rem;
+      background: rgba(255,200,220,0.1);
+      display: inline-block;
+    }
+    .secret-message-hidden {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.7s ease;
+      text-align: center;
+    }
+    .secret-message-hidden.show {
+      max-height: 150px;
+      padding: 1rem;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+    }
+    .music-embed {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 99;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(12px);
+      border-radius: 50px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(255,200,200,0.4);
+    }
+    /* hide youtube video but play audio */
+    .youtube-audio {
+      position: fixed;
+      bottom: -100px;
+      right: -100px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (max-width: 700px) {
+      .glass-card { padding: 1.5rem; width: 95%; }
+      .section-block { padding: 1rem; }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.5rem;
+      animation: floatUp 1.8s ease-out forwards;
+      z-index: 999;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+<canvas id="particlesCanvas"></canvas>
+
+<!-- LOGIN PAGE -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <h2>💙 Phalin's Heart 💙</h2>
+    <p>Enter the secret garden</p>
+    <input type="text" id="loginUsername" placeholder="Username" autocomplete="off">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button id="loginBtn">Unlock Magic ✨</button>
+    <div id="loginError" class="error-msg"></div>
+    <div style="margin-top: 1rem; font-size: 0.7rem; opacity: 0.7;">✨ Only for you, Phalin ✨</div>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION (hidden until login) -->
+<div class="main-app" id="mainApp">
+  <!-- HERO SECTION -->
+  <section class="section-block" id="heroSection">
+    <div class="glass-card" style="text-align: center;">
+      <h1>For Phalin 💙</h1>
+      <p style="font-size: 1.2rem; margin-top: 0.5rem;">You are the poetry I never knew I needed.</p>
+      <button class="btn-primary" id="scrollToMessageBtn">Open My Heart 💫</button>
+    </div>
+  </section>
+
+  <!-- LOVE MESSAGE SECTION -->
+  <section class="section-block" id="loveMessageSection">
+    <div class="glass-card">
+      <h2 style="font-family: 'Playfair Display';">Dearest Phalin,</h2>
+      <div id="typingAnimation" style="font-size: 1.5rem; font-weight: 500; margin: 1rem 0; min-height: 80px;"></div>
+      <p style="line-height: 1.6;">From the moment I knew you, my world started glowing differently. Your laughter, your kindness, the way you see beauty in small things — it makes my heart race. Every day I fall deeper into the constellation that is you. 💙✨</p>
+      <p style="margin-top: 1rem;">You are my favorite thought, my sweetest dream. Thank you for being you, Phalin. This digital love letter is just a tiny reflection of how infinite my feelings are.</p>
+    </div>
+  </section>
+
+  <!-- SPECIAL REASONS (Cards) -->
+  <section class="section-block">
+    <div class="glass-card">
+      <h2 style="text-align: center;">💎 Reasons You're Irreplaceable</h2>
+      <div class="reasons-grid">
+        <div class="reason-card"><i class="fas fa-star"></i><h3>Your Laughter</h3><p>Melodies of joy</p></div>
+        <div class="reason-card"><i class="fas fa-brain"></i><h3>Brilliant Mind</h3><p>Endlessly inspiring</p></div>
+        <div class="reason-card"><i class="fas fa-heart"></i><h3>Kind Soul</h3><p>Purest warmth</p></div>
+        <div class="reason-card"><i class="fas fa-moon"></i><h3>Dreamy Eyes</h3><p>I get lost in them</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE BUTTON + SECRET -->
+  <section class="section-block">
+    <div class="glass-card" style="text-align: center;">
+      <div class="love-btn-area">
+        <button id="loveButton">Click if you love me 💖</button>
+        <div id="hiddenLoveMessage" style="margin-top: 1rem; font-weight: bold; color: #ffc0e0;"></div>
+      </div>
+      <div style="margin-top: 2rem;">
+        <div id="secretTrigger" class="secret-reveal">
+          <i class="fas fa-gem"></i> <span>✨ a whisper only for you ✨</span>
+        </div>
+        <div id="secretMessageBox" class="secret-message-hidden">
+          <p style="font-size: 1.4rem;">💙 You’re my favorite person in the world, Phalin 💙</p>
+          <i class="fas fa-infinity"></i> Forever and always
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Made with infinite love for Phalin 💙</p>
+    <div id="footerHearts" style="height: 30px; position: relative;"></div>
+  </footer>
+</div>
+
+<!-- YOUTUBE SONG (AUDIO) - requested track: hefvRtGl5CU (Romantic) -->
+<div class="youtube-audio" id="youtubeAudioContainer"></div>
+<div class="music-embed" id="musicStatus">
+  <i class="fas fa-music" style="color:#ffb7d2;"></i>
+  <span>Romance playing 💙</span>
+</div>
+
+<script>
+  (function() {
+    // ---------- PARTICLES (floating hearts & sparkles) ----------
+    const canvas = document.getElementById('particlesCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth, height = window.innerHeight;
+    let particles = [];
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 6 + 2;
+        this.speedY = Math.random() * 0.6 + 0.2;
+        this.speedX = (Math.random() - 0.5) * 0.2;
+        this.opacity = Math.random() * 0.6 + 0.2;
+        this.char = Math.random() > 0.6 ? '💙' : (Math.random() > 0.5 ? '✨' : '💖');
+      }
+      update() {
+        this.y -= this.speedY;
+        this.x += this.speedX;
+        if (this.y < -20) { this.y = height + 20; this.x = Math.random() * width; }
+        if (this.x < -20) this.x = width + 20;
+        if (this.x > width + 20) this.x = -20;
+      }
+      draw() {
+        ctx.font = `${this.size * 1.8}px "Segoe UI Emoji"`;
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = '#ffb7d2';
+        ctx.fillText(this.char, this.x, this.y);
+      }
+    }
+    for (let i = 0; i < 70; i++) particles.push(new Particle());
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      for (let p of particles) { p.update(); p.draw(); }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ---------- LOGIN VALIDATION (username: phalin, password: phalin) ----------
+    const loginOverlay = document.getElementById('loginOverlay');
+    const mainApp = document.getElementById('mainApp');
+    const loginBtn = document.getElementById('loginBtn');
+    const usernameInput = document.getElementById('loginUsername');
+    const passwordInput = document.getElementById('loginPassword');
+    const errorSpan = document.getElementById('loginError');
+
+    function attemptLogin() {
+      const user = usernameInput.value.trim().toLowerCase();
+      const pass = passwordInput.value.trim();
+      if (user === 'phalin' && pass === 'phalin') {
+        // Success
+        loginOverlay.classList.add('hidden');
+        mainApp.classList.add('visible');
+        // trigger song embed after login
+        loadYouTubeSong();
+        startTypingAnimation();
+        // small heart explosion welcome
+        for(let i=0;i<25;i++) createHeartExplosion(window.innerWidth/2, window.innerHeight/2);
+      } else {
+        errorSpan.innerText = '💔 Only Phalin can enter. Try again lovely.';
+        setTimeout(() => { if(errorSpan.innerText) errorSpan.innerText = ''; }, 2000);
+      }
+    }
+    loginBtn.addEventListener('click', attemptLogin);
+    usernameInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') attemptLogin(); });
+    passwordInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') attemptLogin(); });
+
+    // ---------- LOAD YOUTUBE SONG (using iframe API for autoplay, hidden) ----------
+    function loadYouTubeSong() {
+      const container = document.getElementById('youtubeAudioContainer');
+      // requested video: hefvRtGl5CU (romantic song)
+      const videoId = 'hefvRtGl5CU';
+      // embed with autoplay & loop, mute not needed but autoplay policy: we call playVideo after load
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&disablekb=1&modestbranding=1&rel=0&showinfo=0&enablejsapi=1`;
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.allow = 'autoplay; encrypted-media';
+      iframe.allowAutoplay = true;
+      container.appendChild(iframe);
+      // also update status text
+      const statusSpan = document.querySelector('#musicStatus span');
+      if(statusSpan) statusSpan.innerHTML = '🎵 Your song is playing 💙';
+    }
+
+    // ---------- TYPING ANIMATION (love message) ----------
+    const typingContainer = document.getElementById('typingAnimation');
+    const fullMsg = "Every sunrise, I'm grateful for you. 💙";
+    let idx = 0;
+    function startTypingAnimation() {
+      if(!typingContainer) return;
+      typingContainer.innerHTML = '';
+      idx = 0;
+      function typeNext() {
+        if (idx < fullMsg.length) {
+          typingContainer.innerHTML += fullMsg.charAt(idx);
+          idx++;
+          setTimeout(typeNext, 70);
+        }
+      }
+      typeNext();
+    }
+
+    // ---------- SCROLL TO MESSAGE SECTION (smooth) ----------
+    const scrollBtn = document.getElementById('scrollToMessageBtn');
+    if(scrollBtn) {
+      scrollBtn.addEventListener('click', () => {
+        const msgSection = document.getElementById('loveMessageSection');
+        if(msgSection) msgSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // ---------- INTERACTIVE LOVE BUTTON (heart explosion + bg shift) ----------
+    const loveBtn = document.getElementById('loveButton');
+    const hiddenMsgDiv = document.getElementById('hiddenLoveMessage');
+    loveBtn.addEventListener('click', (e) => {
+      hiddenMsgDiv.innerHTML = "💙 I love you more than galaxies, Phalin! 💙";
+      // heart explosion
+      const rect = loveBtn.getBoundingClientRect();
+      const centerX = rect.left + rect.width/2;
+      const centerY = rect.top + rect.height/2;
+      for(let i=0;i<50;i++) {
+        createHeartExplosion(centerX + (Math.random() - 0.5)*50, centerY + (Math.random() - 0.5)*40);
+      }
+      // change gradient background temporarily
+      const bgDiv = document.querySelector('.bg-gradient');
+      bgDiv.style.background = "radial-gradient(circle at 40% 50%, #ff5f8f, #b273ff)";
+      setTimeout(() => {
+        bgDiv.style.background = "";
+        bgDiv.style.animation = "dreamyShift 14s ease infinite alternate";
+      }, 800);
+    });
+
+    function createHeartExplosion(x, y) {
+      const heart = document.createElement('div');
+      heart.innerHTML = '💙';
+      heart.classList.add('floating-heart');
+      heart.style.position = 'fixed';
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      heart.style.fontSize = (Math.random() * 20 + 18) + 'px';
+      heart.style.pointerEvents = 'none';
+      heart.style.zIndex = '9999';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1500);
+    }
+
+    // ---------- SECRET MESSAGE REVEAL ----------
+    const secretTrigger = document.getElementById('secretTrigger');
+    const secretBox = document.getElementById('secretMessageBox');
+    if(secretTrigger) {
+      secretTrigger.addEventListener('click', () => {
+        secretBox.classList.toggle('show');
+        if(secretBox.classList.contains('show')) {
+          // additional sparkles effect
+          for(let i=0;i<30;i++) {
+            const spark = document.createElement('div');
+            spark.innerHTML = '✨';
+            spark.style.position = 'fixed';
+            spark.style.left = (secretTrigger.getBoundingClientRect().left + 30) + 'px';
+            spark.style.top = (secretTrigger.getBoundingClientRect().top + 15) + 'px';
+            spark.style.fontSize = '1.2rem';
+            spark.style.pointerEvents = 'none';
+            spark.style.transition = 'all 0.9s ease';
+            document.body.appendChild(spark);
+            setTimeout(() => {
+              spark.style.transform = `translate(${(Math.random()-0.5)*140}px, -70px)`;
+              spark.style.opacity = '0';
+            }, 20);
+            setTimeout(() => spark.remove(), 1000);
+          }
+        }
+      });
+    }
+
+    // ---------- FOOTER HEARTS ANIMATION (floating) ----------
+    function addFooterHeart() {
+      const footerDiv = document.getElementById('footerHearts');
+      if(!footerDiv) return;
+      const heartSpan = document.createElement('span');
+      heartSpan.innerHTML = '💙';
+      heartSpan.style.position = 'absolute';
+      heartSpan.style.left = Math.random() * 100 + '%';
+      heartSpan.style.bottom = '0px';
+      heartSpan.style.fontSize = '0.9rem';
+      heartSpan.style.opacity = '0.8';
+      heartSpan.style.animation = 'floatUp 2s ease-out forwards';
+      heartSpan.style.pointerEvents = 'none';
+      footerDiv.appendChild(heartSpan);
+      setTimeout(() => heartSpan.remove(), 2000);
+    }
+    setInterval(addFooterHeart, 900);
+
+    // RIPPLE EFFECT for buttons (add ripple on login & love)
+    function addRipple(buttonElement) {
+      buttonElement.addEventListener('click', (e) => {
+        const rect = buttonElement.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.style.position = 'absolute';
+        ripple.style.borderRadius = '50%';
+        ripple.style.backgroundColor = 'rgba(255,255,255,0.6)';
+        ripple.style.width = ripple.style.height = '40px';
+        ripple.style.left = `${e.clientX - rect.left - 20}px`;
+        ripple.style.top = `${e.clientY - rect.top - 20}px`;
+        ripple.style.transform = 'scale(0)';
+        ripple.style.transition = 'transform 0.4s, opacity 0.4s';
+        ripple.style.pointerEvents = 'none';
+        buttonElement.style.position = 'relative';
+        buttonElement.style.overflow = 'hidden';
+        buttonElement.appendChild(ripple);
+        setTimeout(() => { ripple.style.transform = 'scale(5)'; ripple.style.opacity = '0'; }, 10);
+        setTimeout(() => ripple.remove(), 500);
+      });
+    }
+    addRipple(loginBtn);
+    addRipple(loveBtn);
+    if(scrollBtn) addRipple(scrollBtn);
+    
+    // prevent body scroll when login visible but after main visible - it's fine, main scrolls.
+    // additional: ensure no scroll on body
+    document.body.style.overflow = 'hidden';
+    // make main app scrollable
+    const mainElem = document.getElementById('mainApp');
+    if(mainElem) mainElem.style.overflowY = 'auto';
+  })();
+</script>
+</body>
+</html>
